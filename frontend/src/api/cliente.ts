@@ -1,6 +1,8 @@
 // Cliente único da API do backend. Todas as chamadas passam por aqui.
 // O frontend nunca chama o serviço de IA diretamente nem guarda chaves.
 
+import { useSessao } from "../sessao/sessao";
+
 export class ErroApi extends Error {
   constructor(
     readonly status: number,
@@ -22,11 +24,16 @@ export function usarDadosSimulados(): boolean {
 }
 
 export async function requisitar<T>(caminho: string, opcoes: RequestInit = {}): Promise<T> {
+  const token = useSessao.getState().token;
   let resposta: Response;
   try {
     resposta = await fetch(`${PREFIXO}${caminho}`, {
       ...opcoes,
-      headers: { "Content-Type": "application/json", ...opcoes.headers },
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...opcoes.headers,
+      },
     });
   } catch {
     throw new ErroApi(0, "SEM_CONEXAO", "Não foi possível falar com a API.");
