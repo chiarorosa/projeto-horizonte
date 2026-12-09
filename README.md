@@ -124,7 +124,8 @@ As variáveis ficam no `.env` local (não versionado). O [`.env.example`](.env.e
 | `APP_ENV` | todos | Ambiente de execução (`development`). |
 | `DATABASE_URL` | backend, ai | Conexão com o PostgreSQL (Neon), com pgvector. |
 | `BACKEND_PORT` | backend | Porta local da API. |
-| `JWT_SECRET` | backend | Segredo para assinatura de tokens. |
+| `JWT_SECRET` | backend | Segredo que assina os tokens de login. Obrigatório, com no mínimo 32 caracteres. |
+| `JWT_EXPIRES_IN` | backend | Validade do token de login (ex.: `30m`, `8h`, `7d`). Padrão: `8h`. |
 | `FRONTEND_PORT` | frontend | Porta local da interface. |
 | `API_BASE_URL` | frontend | Endereço do backend. O frontend chama `/api` e o proxy do Vite repassa para cá. |
 | `VITE_USAR_DADOS_SIMULADOS` | frontend | `true` usa dados simulados nas telas, sem o backend no ar; `false` chama o backend. |

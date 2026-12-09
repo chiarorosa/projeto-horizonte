@@ -82,7 +82,7 @@ coverage/
 coverage.xml
 
 # Cliente gerado pelo Prisma (npm run db:migrate)
-backend/generated/
+backend/src/generated/
 
 # ---------- Java / JVM ----------
 target/

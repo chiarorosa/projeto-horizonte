@@ -26,6 +26,35 @@ export const openapi = {
         },
       },
     },
+    "/auth/login": {
+      post: {
+        summary: "Entra na plataforma com e-mail e senha",
+        description:
+          "Público. Devolve um token JWT (validade em JWT_EXPIRES_IN, padrão 8 h) e os dados públicos do usuário. E-mail inexistente, usuário inativo e senha errada respondem o mesmo 401.",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": { schema: { $ref: "#/components/schemas/LoginRequisicao" } },
+          },
+        },
+        responses: {
+          "200": {
+            description: "Login realizado",
+            content: {
+              "application/json": { schema: { $ref: "#/components/schemas/LoginResposta" } },
+            },
+          },
+          "400": {
+            description: "REQUISICAO_INVALIDA: e-mail ou senha ausentes ou em formato inválido",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/Erro" } } },
+          },
+          "401": {
+            description: "CREDENCIAIS_INVALIDAS: e-mail ou senha incorretos",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/Erro" } } },
+          },
+        },
+      },
+    },
   },
   components: {
     schemas: {
@@ -44,6 +73,31 @@ export const openapi = {
           },
         },
         required: ["erro"],
+      },
+      LoginRequisicao: {
+        type: "object",
+        properties: {
+          email: { type: "string", format: "email", example: "gestor@exemplo.com" },
+          senha: { type: "string", format: "password" },
+        },
+        required: ["email", "senha"],
+      },
+      LoginResposta: {
+        type: "object",
+        properties: {
+          token: { type: "string", description: "JWT assinado com JWT_SECRET" },
+          usuario: {
+            type: "object",
+            properties: {
+              id: { type: "string", format: "uuid" },
+              nome: { type: "string" },
+              email: { type: "string", format: "email" },
+              perfil: { type: "string", enum: ["COLABORADOR", "GESTOR", "ADMIN"] },
+            },
+            required: ["id", "nome", "email", "perfil"],
+          },
+        },
+        required: ["token", "usuario"],
       },
     },
   },

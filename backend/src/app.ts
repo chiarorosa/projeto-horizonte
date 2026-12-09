@@ -2,8 +2,9 @@ import express from "express";
 import swaggerUi from "swagger-ui-express";
 import { rotaNaoEncontrada, tratarErro } from "./erros.js";
 import { openapi } from "./openapi.js";
+import { criarRotasAuth, type OpcoesAuth } from "./auth.js";
 
-export function createApp() {
+export function createApp(opcoes: { auth?: OpcoesAuth } = {}) {
   const app = express();
   app.use(express.json());
 
@@ -15,6 +16,8 @@ export function createApp() {
     res.json(openapi);
   });
   app.use("/docs", swaggerUi.serve, swaggerUi.setup(openapi));
+
+  if (opcoes.auth) app.use("/auth", criarRotasAuth(opcoes.auth));
 
   // Sempre por último: rotas inexistentes e erros no formato comum.
   app.use(rotaNaoEncontrada);

@@ -24,6 +24,9 @@ backend/
 │   ├── app.ts          # Cria o app Express e registra as rotas
 │   ├── server.ts       # Sobe o servidor na BACKEND_PORT
 │   ├── config.ts       # Variáveis de ambiente validadas com Zod
+│   ├── db.ts           # Cliente Prisma (uma instância para o app inteiro)
+│   ├── auth.ts         # Login: POST /auth/login (JWT + bcrypt)
+│   ├── generated/      # Cliente Prisma gerado (não versionado)
 │   ├── erros.ts        # AppError e o formato de erro comum
 │   └── openapi.ts      # Documentação servida em /docs
 ├── test/               # Testes (Vitest + Supertest), um arquivo por assunto
@@ -39,11 +42,12 @@ O modelo relacional está em [`prisma/schema.prisma`](prisma/schema.prisma) e as
 
 ## Execução e testes
 
-Pré-requisito: [Node.js](https://nodejs.org/) 24 ou mais recente. As variáveis vêm do `.env` da **raiz** do repositório (`cp .env.example .env`); preencha pelo menos `DATABASE_URL` com a conexão do banco compartilhado (passo a passo no [README](../README.md#como-obter-os-valores-do-neon-e-do-openrouter)).
+Pré-requisito: [Node.js](https://nodejs.org/) 24 ou mais recente. As variáveis vêm do `.env` da **raiz** do repositório (`cp .env.example .env`); preencha pelo menos DATABASE_URL e JWT_SECRET (o servidor não sobe sem eles). com a conexão do banco compartilhado (passo a passo no [README](../README.md#como-obter-os-valores-do-neon-e-do-openrouter)).
 
 ```bash
 cd backend
 npm install
+npx prisma generate  # gera o cliente Prisma em src/generated (não versionado); rode após clonar e ao mudar o schema
 npm run dev          # http://localhost:8000/health e http://localhost:8000/docs
 npm test             # testes (não precisam do banco)
 npm run typecheck    # checagem de tipos
@@ -89,6 +93,29 @@ Resposta `200`:
 ```json
 { "status": "ok" }
 ```
+
+### `POST /auth/login`
+
+Entra na plataforma com e-mail e senha. Qualquer perfil.
+
+Autenticação: pública.
+
+Requisição:
+
+```json
+{ "email": "gestor@exemplo.com", "senha": "••••••••" }
+```
+
+Resposta `200`:
+
+```json
+{
+  "token": "<jwt>",
+  "usuario": { "id": "…", "nome": "…", "email": "…", "perfil": "GESTOR" }
+}
+```
+
+Erros: `400` `REQUISICAO_INVALIDA` (e-mail ou senha ausentes ou inválidos); `401` `CREDENCIAIS_INVALIDAS` (e-mail inexistente, usuário inativo ou senha errada, sempre com a mesma mensagem)
 
 ### Formato de erro comum
 
