@@ -23,8 +23,8 @@ Telas do MVP: 01 · Acesso institucional, 02 · Privacidade / Modal, 03 · Boas-
 |---|---|
 | Base | React 19, TypeScript, Vite 8 |
 | Navegação | React Router |
-| Formulários e validação | React Hook Form e Zod (entram com a tela de acesso) |
-| Estado | Zustand (entra com a sessão do usuário) |
+| Formulários e validação | React Hook Form e Zod (tela de acesso) |
+| Estado | Zustand (sessão do usuário, só em memória) |
 | Acesso à API | Fetch API, em `src/api/` (TanStack Query opcional) |
 | Estilo | Tailwind CSS 4 (plugin `@tailwindcss/vite`), com os tokens do Figma em `src/estilos/tokens.css` |
 | Fonte | Inter, pelo `@fontsource/inter` (pesos 400, 500, 600 e 700, sem Google Fonts) |
@@ -40,10 +40,11 @@ frontend/
 │   ├── App.tsx            # Rotas (cada tela nova entra aqui)
 │   ├── App.test.tsx       # Teste de fumaça
 │   ├── api/               # cliente.ts (fetch + erro comum) e uma função por endpoint
-│   ├── assets/icones/     # Marca e ícones baixados do Figma (SVG)
-│   ├── componentes/       # Layout (menu e barra superior), Botao, Campo e Cartao
+│   ├── assets/            # icones/ (SVG) e imagens/, baixados do Figma
+│   ├── componentes/       # Layout, RotaProtegida, ModalPrivacidade, Botao, Campo e Cartao
 │   ├── estilos/           # tokens.css: cores, tipografia e sombra do design system
-│   └── paginas/           # Uma página por tela do Figma (hoje, provisórias)
+│   ├── paginas/           # Uma página por tela do Figma (Acesso é a tela real; as demais, provisórias)
+│   └── sessao/            # sessao.ts: token e usuário logado (Zustand)
 └── vite.config.ts         # Lê o .env da raiz; proxy /api → API_BASE_URL
 ```
 
@@ -63,12 +64,23 @@ Espaçamentos (8, 12, 24, 32, 48 e 64 px) e raios (8, 12 e 16 px) do Figma já e
 
 | Componente | Uso |
 |---|---|
-| `Layout` | Menu lateral e barra superior de todas as telas. Para uma tela nova, acrescente o item em `MENU`. Busca e notificações são só visuais. |
+| `Layout` | Menu lateral e barra superior de todas as telas. Para uma tela nova, acrescente o item em `MENU`. Mostra o nome, o perfil e as iniciais do usuário da sessão, o botão **Sair** e abre o aviso de privacidade no primeiro acesso. Busca e notificações são só visuais. |
+| `RotaProtegida` | Envolve as rotas que exigem login: sem sessão, leva para `/acesso`. |
+| `ModalPrivacidade` | Aviso de privacidade (tela 02). Props `aberto` e `aoFechar`; fecha com Esc, ✕ ou botão. |
 | `Botao` | `<Botao>Continuar</Botao>` (primário) ou `<Botao variante="secundario">`. Aceita as props de um `<button>`, inclusive `disabled`. |
 | `Campo` | `<Campo placeholder="…" />`; `erro` marca o estado de erro. Aceita as props de um `<input>`. |
 | `Cartao` | Painel branco com raio 16, padding 24 e sombra. Aceita `className` para ajustes de layout. |
 
 Os ícones do menu ficam em `src/assets/icones/`, baixados do Figma. Ao precisar de um ícone novo, baixe-o do Figma para essa pasta em vez de redesenhá-lo.
+
+## Acesso e sessão
+
+- **Rotas:** `/acesso` (tela 01) é pública. Todas as outras ficam dentro de `RotaProtegida` em `src/App.tsx`. Quem já tem sessão e abre `/acesso` vai para `/`. Depois do login, o usuário sempre cai em `/`.
+- **Login:** `src/api/auth.ts` expõe `entrar(email, senha)`, que chama `POST /auth/login` do backend (ou devolve o usuário simulado "Lucas Silva", perfil `COLABORADOR`, quando `VITE_USAR_DADOS_SIMULADOS=true`). A tela guarda o resultado com `useSessao.getState().entrar(token, usuario)`. No modo simulado, qualquer e-mail válido e qualquer senha servem.
+- **Sessão em memória:** `src/sessao/sessao.ts` (Zustand) guarda `token` e `usuario` **sem persistir** em `localStorage`, para que o token não fique exposto a scripts da página. Consequência: recarregar a página encerra a sessão. O `src/api/cliente.ts` envia o token em `Authorization: Bearer …` quando há sessão. O **Sair** limpa a sessão.
+- **Perfis:** `COLABORADOR`, `GESTOR` e `ADMIN`, em maiúsculas como no backend. O menu os exibe como "Colaborador", "Gestor" e "Administrador".
+- **Erros de login:** `401` mostra "E-mail ou senha inválidos." (genérica, sem dizer se o e-mail existe); qualquer outra falha mostra "Não foi possível entrar agora…".
+- **Aviso de privacidade:** abre sozinho no primeiro acesso de cada usuário e pelo botão **Privacidade** do menu. O "visto" é gravado ao fechar, em `localStorage`, na chave `privacidade-vista:<id do usuário>`, só com o id (nunca nome nem e-mail). A lógica de abrir e lembrar fica só no `Layout`. O botão "Privacidade e uso de dados" da tela de acesso abre o mesmo modal, mas não grava nem lê nada, porque ainda não há usuário.
 
 ## Execução e testes
 
@@ -78,7 +90,7 @@ Pré-requisito: [Node.js](https://nodejs.org/) 24 ou mais recente. As variáveis
 cd frontend
 npm install
 npm run dev          # http://localhost:3000
-npm test             # teste de fumaça
+npm test             # teste de fumaça, sessão, login e rotas protegidas
 npm run build        # checa os tipos e gera a versão de produção
 ```
 
