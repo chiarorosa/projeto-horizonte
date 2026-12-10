@@ -1,6 +1,9 @@
 import { create } from "zustand";
 
-export type Usuario = { id: string; nome: string; email: string; perfil: string };
+// Perfis do backend (enum Perfil do schema Prisma), em maiúsculas.
+export type Perfil = "COLABORADOR" | "GESTOR" | "ADMIN";
+
+export type Usuario = { id: string; nome: string; email: string; perfil: Perfil };
 
 type Sessao = {
   token: string | null;

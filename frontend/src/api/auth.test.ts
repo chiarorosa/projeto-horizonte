@@ -1,6 +1,6 @@
 import { entrar } from "./auth";
 
-const USUARIO = { id: "7", nome: "Ana Souza", email: "ana@exemplo.com", perfil: "colaborador" };
+const USUARIO = { id: "7", nome: "Ana Souza", email: "ana@exemplo.com", perfil: "COLABORADOR" };
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -15,7 +15,7 @@ describe("login", () => {
 
     expect(token).toEqual(expect.any(String));
     expect(token).not.toBe("");
-    expect(usuario.perfil).toBe("colaborador");
+    expect(usuario.perfil).toBe("COLABORADOR");
     expect(usuario.email).toBe("ana@exemplo.com");
   });
 

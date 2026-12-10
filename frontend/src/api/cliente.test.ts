@@ -1,7 +1,7 @@
-import { useSessao } from "../sessao/sessao";
+import { useSessao, type Usuario } from "../sessao/sessao";
 import { requisitar } from "./cliente";
 
-const USUARIO = { id: "1", nome: "Lucas Silva", email: "lucas@exemplo.com", perfil: "colaborador" };
+const USUARIO: Usuario = { id: "1", nome: "Lucas Silva", email: "lucas@exemplo.com", perfil: "COLABORADOR" };
 
 // fetch falso: devolve {} com 200 e guarda os argumentos de cada chamada.
 const fetchFalso = vi.fn();

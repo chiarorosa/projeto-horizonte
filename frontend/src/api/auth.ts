@@ -9,7 +9,7 @@ const USUARIO_SIMULADO: Usuario = {
   id: "1",
   nome: "Lucas Silva",
   email: "lucas.silva@exemplo.com",
-  perfil: "colaborador",
+  perfil: "COLABORADOR",
 };
 
 // Só devolve os dados do login. Quem guarda na sessão é a tela de acesso (passo 5),

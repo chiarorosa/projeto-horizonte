@@ -1,6 +1,6 @@
-import { useSessao } from "./sessao";
+import { useSessao, type Usuario } from "./sessao";
 
-const USUARIO = { id: "1", nome: "Lucas Silva", email: "lucas@exemplo.com", perfil: "colaborador" };
+const USUARIO: Usuario = { id: "1", nome: "Lucas Silva", email: "lucas@exemplo.com", perfil: "COLABORADOR" };
 
 // O store é global: volta ao estado vazio antes de cada teste para um não afetar o outro.
 beforeEach(() => {
