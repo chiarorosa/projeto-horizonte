@@ -56,13 +56,13 @@ export function Acesso() {
   return (
     <div className="flex min-h-screen bg-panel">
       {/* Coluna do acesso */}
-      <section className="flex w-172 shrink-0 flex-col items-center justify-between px-16 py-12">
-        <div className="flex w-140 items-center gap-3">
+      <section className="flex w-full min-w-0 flex-col items-center justify-between px-6 py-12 lg:w-1/2 lg:px-16">
+        <div className="flex w-full max-w-140 items-center gap-3">
           <img src={marca} alt="" className="size-8" />
           <span className="text-h2 text-text">Onboarding</span>
         </div>
 
-        <div className="flex w-110 flex-col gap-6">
+        <div className="flex w-full max-w-110 flex-col gap-6">
           <h1 className="text-h1 text-text">Acesse sua jornada.</h1>
           <p className="text-body text-muted">Entre com sua conta da empresa para continuar sua integração.</p>
 
@@ -125,7 +125,7 @@ export function Acesso() {
           </button>
         </div>
 
-        <div className="flex w-140">
+        <div className="flex w-full max-w-140">
           {/* Visual por enquanto: o modal de privacidade é o passo 6. */}
           <button type="button" className="text-small text-muted">
             Privacidade e uso de dados
@@ -134,22 +134,22 @@ export function Acesso() {
       </section>
 
       {/* Coluna da jornada */}
-      <section className="flex flex-1 p-6">
-        <div className="flex w-full flex-col items-center justify-between rounded-3xl bg-brandSoft pt-16 pb-10">
-          <div className="flex w-148 flex-col gap-4">
+      <section className="hidden min-w-0 p-6 lg:flex lg:w-1/2">
+        <div className="flex w-full flex-col items-center justify-between gap-8 rounded-3xl bg-brandSoft pt-16 pb-10">
+          <div className="flex w-full flex-col gap-4 px-14">
             <p className="text-display text-text">
               Você não precisa
               <br />
               aprender tudo de uma vez.
             </p>
-            <p className="w-140 text-body text-muted">
+            <p className="max-w-140 text-body text-muted">
               Conteúdos, prática e um guia de IA para acompanhar seus primeiros passos.
             </p>
           </div>
 
           <img src={jornada} alt="" className="h-117.5 w-full object-cover" />
 
-          <div className="flex w-148 flex-col gap-6">
+          <div className="flex w-full flex-col gap-6 px-14">
             <p className="text-h3 text-text">Um passo de cada vez, no seu ritmo.</p>
             <ol className="flex gap-2">
               {ETAPAS.map((etapa, i) => (
