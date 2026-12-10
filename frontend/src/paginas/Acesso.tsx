@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { useNavigate } from "react-router";
+import { Navigate } from "react-router";
 import { z } from "zod";
 import { entrar } from "../api/auth";
 import jornada from "../assets/imagens/jornada.jpg";
@@ -11,6 +11,7 @@ import { Campo } from "../componentes/Campo";
 import { ModalPrivacidade } from "../componentes/ModalPrivacidade";
 import { useSessao } from "../sessao/sessao";
 import { ErroApi } from "../api/cliente";
+
 
 // Tela 01 · Acesso institucional (Figma). O Figma mostra só o botão "Entrar com conta da
 // empresa"; no MVP o backend usa e-mail e senha, então os campos entram acima do botão.
@@ -31,7 +32,6 @@ type Dados = z.infer<typeof esquema>;
 const ETAPAS = ["Descoberta", "Exploração", "Domínio", "Autonomia"];
 
 export function Acesso() {
-  const navegar = useNavigate();
   const [erroLogin, setErroLogin] = useState<string | null>(null);
   // Só abre e fecha o aviso: ainda não há usuário, então nada é gravado nem lido do localStorage.
   const [privacidadeAberta, setPrivacidadeAberta] = useState(false);
@@ -41,12 +41,13 @@ export function Acesso() {
     formState: { errors, isSubmitting },
   } = useForm<Dados>({ resolver: zodResolver(esquema) });
 
+  const temSessao = useSessao((s) => s.token !== null);
+
   async function aoEnviar(dados: Dados) {
     setErroLogin(null);
     try {
       const { token, usuario } = await entrar(dados.email, dados.senha);
       useSessao.getState().entrar(token, usuario);
-      navegar("/");
     } catch (erro) {
       if (erro instanceof ErroApi && erro.status === 401) {
         setErroLogin("E-mail ou senha inválidos.");
@@ -54,6 +55,10 @@ export function Acesso() {
         setErroLogin("Não foi possível entrar agora. Tente novamente em instantes.");
       }
     }
+  }
+
+  if (temSessao) {
+    return <Navigate to="/" replace />;
   }
 
   return (

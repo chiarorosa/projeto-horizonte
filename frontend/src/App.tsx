@@ -1,5 +1,6 @@
 import { Route, Routes } from "react-router";
 import { Layout } from "./componentes/Layout";
+import { RotaProtegida } from "./componentes/RotaProtegida";
 import { Acesso } from "./paginas/Acesso";
 import { EmConstrucao } from "./paginas/EmConstrucao";
 import { NaoEncontrada } from "./paginas/NaoEncontrada";
@@ -10,13 +11,15 @@ export function Rotas() {
   return (
     <Routes>
       <Route path="acesso" element={<Acesso />} />
-      <Route element={<Layout />}>
-        <Route index element={<VisaoGeral />} />
-        <Route path="trilha" element={<EmConstrucao titulo="Minha trilha" tela="09 · Minha trilha" />} />
-        <Route path="assistente" element={<EmConstrucao titulo="Assistente IA" tela="19 · IA — resposta com fonte" />} />
-        <Route path="conquistas" element={<EmConstrucao titulo="Conquistas" tela="17 · Conquistas" />} />
-        <Route path="ajuda" element={<EmConstrucao titulo="Central de ajuda" tela="25 · Central de ajuda" />} />
-        <Route path="*" element={<NaoEncontrada />} />
+      <Route element={<RotaProtegida />}>
+        <Route element={<Layout />}>
+          <Route index element={<VisaoGeral />} />
+          <Route path="trilha" element={<EmConstrucao titulo="Minha trilha" tela="09 · Minha trilha" />} />
+          <Route path="assistente" element={<EmConstrucao titulo="Assistente IA" tela="19 · IA — resposta com fonte" />} />
+          <Route path="conquistas" element={<EmConstrucao titulo="Conquistas" tela="17 · Conquistas" />} />
+          <Route path="ajuda" element={<EmConstrucao titulo="Central de ajuda" tela="25 · Central de ajuda" />} />
+          <Route path="*" element={<NaoEncontrada />} />
+        </Route>
       </Route>
     </Routes>
   );

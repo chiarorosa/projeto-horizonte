@@ -9,7 +9,7 @@ import home from "../assets/icones/home.svg";
 import marca from "../assets/icones/marca.svg";
 import search from "../assets/icones/search.svg";
 import shield from "../assets/icones/shield.svg";
-import { useSessao } from "../sessao/sessao";
+import { useSessao, type Perfil } from "../sessao/sessao";
 import { ModalPrivacidade } from "./ModalPrivacidade";
 
 // "Visto" do aviso de privacidade: guardado só com o id opaco do usuário (nunca nome ou e-mail).
@@ -32,6 +32,22 @@ function marcarVisto(idUsuario: string) {
   }
 }
 
+// Perfis do backend em português, só para exibir.
+const ROTULO_PERFIL: Record<Perfil, string> = {
+  COLABORADOR: "Colaborador",
+  GESTOR: "Gestor",
+  ADMIN: "Administrador",
+};
+
+// "Lucas Silva" → "LS": primeira letra do primeiro e do último nome.
+function iniciais(nome: string): string {
+  const partes = nome.trim().split(/\s+/).filter(Boolean);
+  if (partes.length === 0) return "";
+  const primeira = partes[0][0];
+  const ultima = partes.length > 1 ? partes[partes.length - 1][0] : "";
+  return (primeira + ultima).toUpperCase();
+}
+
 export const MENU = [
   { caminho: "/", rotulo: "Visão geral", icone: home },
   { caminho: "/trilha", rotulo: "Minha trilha", icone: book },
@@ -46,6 +62,8 @@ function Icone({ src, className = "size-5", branco = false }: { src: string; cla
 }
 
 function MenuLateral({ aoAbrirPrivacidade }: { aoAbrirPrivacidade: () => void }) {
+  const sair = useSessao((s) => s.sair);
+  const usuario = useSessao((s) => s.usuario);
   return (
     <aside className="sticky top-0 flex h-screen w-60 shrink-0 flex-col gap-8 border-r border-line bg-panel p-6">
       <Link to="/" className="flex items-center gap-3">
@@ -85,16 +103,19 @@ function MenuLateral({ aoAbrirPrivacidade }: { aoAbrirPrivacidade: () => void })
           Privacidade
         </button>
         <div className="h-px bg-inverse opacity-15" />
-        {/* Usuário de exemplo do Figma; virá da autenticação quando ela existir. */}
         <div className="flex items-center gap-3">
           <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand text-label text-white">
-            LS
+            {iniciais(usuario?.nome ?? "")}
           </span>
           <div className="flex flex-col gap-1 text-muted">
-            <span className="text-label">Lucas Silva</span>
-            <span className="text-xs">Administrativo</span>
+            <span className="text-label">{usuario?.nome}</span>
+            <span className="text-xs">{usuario ? ROTULO_PERFIL[usuario.perfil] : ""}</span>
           </div>
         </div>
+        {/* Ao sair, o token some e a RotaProtegida leva de volta para /acesso. */}
+        <button type="button" onClick={sair} className="self-start text-small text-muted">
+          Sair
+        </button>
       </div>
     </aside>
   );
@@ -103,6 +124,7 @@ function MenuLateral({ aoAbrirPrivacidade }: { aoAbrirPrivacidade: () => void })
 function BarraSuperior() {
   const { pathname } = useLocation();
   const titulo = MENU.find((item) => item.caminho === pathname)?.rotulo ?? "";
+  const usuario = useSessao((s) => s.usuario);
 
   return (
     <header className="flex h-19 shrink-0 items-center justify-between gap-6 border-b border-line bg-panel px-10">
@@ -119,7 +141,10 @@ function BarraSuperior() {
         <button type="button" aria-label="Notificações" className="flex h-11 w-10 items-center justify-center text-muted">
           <Icone src={bell} />
         </button>
-        <span className="flex size-9 items-center justify-center rounded-full bg-brandSoft text-label text-brand">LS</span>
+        {}
+        <span className="flex size-9 items-center justify-center rounded-full bg-brandSoft text-label text-brand">
+          {iniciais(usuario?.nome ?? "")}
+        </span>
       </div>
     </header>
   );
