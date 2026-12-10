@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
 import award from "../assets/icones/award.svg";
 import bell from "../assets/icones/bell.svg";
@@ -8,6 +9,28 @@ import home from "../assets/icones/home.svg";
 import marca from "../assets/icones/marca.svg";
 import search from "../assets/icones/search.svg";
 import shield from "../assets/icones/shield.svg";
+import { useSessao } from "../sessao/sessao";
+import { ModalPrivacidade } from "./ModalPrivacidade";
+
+// "Visto" do aviso de privacidade: guardado só com o id opaco do usuário (nunca nome ou e-mail).
+// Se o armazenamento do navegador estiver bloqueado, o aviso volta a aparecer no próximo acesso.
+const chaveVisto = (idUsuario: string) => `privacidade-vista:${idUsuario}`;
+
+function jaViu(idUsuario: string): boolean {
+  try {
+    return localStorage.getItem(chaveVisto(idUsuario)) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function marcarVisto(idUsuario: string) {
+  try {
+    localStorage.setItem(chaveVisto(idUsuario), "1");
+  } catch {
+    // Sem armazenamento: nada a fazer.
+  }
+}
 
 export const MENU = [
   { caminho: "/", rotulo: "Visão geral", icone: home },
@@ -22,7 +45,7 @@ function Icone({ src, className = "size-5", branco = false }: { src: string; cla
   return <img src={src} alt="" className={`${className} shrink-0 ${branco ? "brightness-0 invert" : ""}`} />;
 }
 
-function MenuLateral() {
+function MenuLateral({ aoAbrirPrivacidade }: { aoAbrirPrivacidade: () => void }) {
   return (
     <aside className="sticky top-0 flex h-screen w-60 shrink-0 flex-col gap-8 border-r border-line bg-panel p-6">
       <Link to="/" className="flex items-center gap-3">
@@ -57,8 +80,7 @@ function MenuLateral() {
       </nav>
 
       <div className="mt-auto flex flex-col gap-5">
-        {/* Visual por enquanto: o aviso de privacidade é uma tela própria. */}
-        <button type="button" className="flex items-start gap-2 text-small text-muted">
+        <button type="button" onClick={aoAbrirPrivacidade} className="flex items-start gap-2 text-small text-muted">
           <Icone src={shield} className="size-4" />
           Privacidade
         </button>
@@ -104,15 +126,30 @@ function BarraSuperior() {
 }
 
 export function Layout() {
+  const idUsuario = useSessao((s) => s.usuario?.id);
+  const [privacidadeAberta, setPrivacidadeAberta] = useState(false);
+
+  // Primeiro acesso: abre o aviso se este usuário ainda não o viu.
+  useEffect(() => {
+    if (idUsuario && !jaViu(idUsuario)) setPrivacidadeAberta(true);
+  }, [idUsuario]);
+
+  // Qualquer jeito de fechar (✕, Esc ou "Entendi, continuar") conta como visto.
+  function fecharPrivacidade() {
+    setPrivacidadeAberta(false);
+    if (idUsuario) marcarVisto(idUsuario);
+  }
+
   return (
     <div className="flex min-h-screen bg-canvas">
-      <MenuLateral />
+      <MenuLateral aoAbrirPrivacidade={() => setPrivacidadeAberta(true)} />
       <div className="flex min-w-0 flex-1 flex-col">
         <BarraSuperior />
         <main className="px-10 pt-8 pb-10">
           <Outlet />
         </main>
       </div>
+      <ModalPrivacidade aberto={privacidadeAberta} aoFechar={fecharPrivacidade} />
     </div>
   );
 }
