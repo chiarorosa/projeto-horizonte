@@ -1,5 +1,6 @@
 import { Route, Routes } from "react-router";
 import { Layout } from "./componentes/Layout";
+import { Acesso } from "./paginas/Acesso";
 import { EmConstrucao } from "./paginas/EmConstrucao";
 import { NaoEncontrada } from "./paginas/NaoEncontrada";
 import { VisaoGeral } from "./paginas/VisaoGeral";
@@ -8,6 +9,7 @@ import { VisaoGeral } from "./paginas/VisaoGeral";
 export function Rotas() {
   return (
     <Routes>
+      <Route path="acesso" element={<Acesso />} />
       <Route element={<Layout />}>
         <Route index element={<VisaoGeral />} />
         <Route path="trilha" element={<EmConstrucao titulo="Minha trilha" tela="09 · Minha trilha" />} />
