@@ -8,6 +8,7 @@ import jornada from "../assets/imagens/jornada.jpg";
 import marca from "../assets/icones/marca.svg";
 import { Botao } from "../componentes/Botao";
 import { Campo } from "../componentes/Campo";
+import { ModalPrivacidade } from "../componentes/ModalPrivacidade";
 import { useSessao } from "../sessao/sessao";
 import { ErroApi } from "../api/cliente";
 
@@ -32,6 +33,8 @@ const ETAPAS = ["Descoberta", "Exploração", "Domínio", "Autonomia"];
 export function Acesso() {
   const navegar = useNavigate();
   const [erroLogin, setErroLogin] = useState<string | null>(null);
+  // Só abre e fecha o aviso: ainda não há usuário, então nada é gravado nem lido do localStorage.
+  const [privacidadeAberta, setPrivacidadeAberta] = useState(false);
   const {
     register,
     handleSubmit,
@@ -126,8 +129,7 @@ export function Acesso() {
         </div>
 
         <div className="flex w-full max-w-140">
-          {/* Visual por enquanto: o modal de privacidade é o passo 6. */}
-          <button type="button" className="text-small text-muted">
+          <button type="button" onClick={() => setPrivacidadeAberta(true)} className="text-small text-muted">
             Privacidade e uso de dados
           </button>
         </div>
@@ -164,6 +166,8 @@ export function Acesso() {
           </div>
         </div>
       </section>
+
+      <ModalPrivacidade aberto={privacidadeAberta} aoFechar={() => setPrivacidadeAberta(false)} />
     </div>
   );
 }
