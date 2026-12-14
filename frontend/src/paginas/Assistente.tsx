@@ -1,16 +1,16 @@
 import { useRef, useState } from "react";
 import guia from "../assets/imagens/guia.png";
 import { CampoPergunta } from "../assistente/CampoPergunta";
+import { Conversa } from "../assistente/Conversa";
 import { Historico } from "../assistente/Historico";
 import { Sugestoes } from "../assistente/Sugestoes";
 import { useConversa } from "../assistente/useConversa";
 import { Botao } from "../componentes/Botao";
 
-// Tela 18 · Assistente IA (início) e 19 · IA — resposta com fonte. Este passo faz a tela inicial;
-// a lista de trocas (pergunta, resposta, fonte) entra no passo 5.
+// Tela 18 · Assistente IA (início) e 19 · IA — resposta com fonte.
+// Sem trocas: o convite, o campo e as sugestões. Com trocas: a conversa, com o campo no fim do painel.
 export function Assistente() {
-  // `trocas` entra no passo 5, quando a área central passar a mostrar a conversa.
-  const { carregando, enviar } = useConversa();
+  const { trocas, carregando, enviar } = useConversa();
   const [texto, setTexto] = useState("");
   const campoRef = useRef<HTMLTextAreaElement>(null);
 
@@ -25,6 +25,8 @@ export function Assistente() {
     setTexto(pergunta);
     campoRef.current?.focus();
   }
+
+  const emConversa = trocas.length > 0;
 
   return (
     // Altura mínima = janela - cabeçalho do Layout (h-19 = 76 px) - respiro do <main> (pt-8 + pb-10 = 72 px).
@@ -43,24 +45,38 @@ export function Assistente() {
           </Botao>
         </header>
 
-        <div className="flex flex-1 flex-col items-center justify-center gap-6 p-8">
-          <div className="flex w-full max-w-192 items-center justify-between gap-6">
-            <div className="flex flex-col gap-2">
-              <h1 className="text-h1 text-text">O que você quer entender hoje?</h1>
-              <p className="text-body text-muted">
-                Encontre materiais, entenda sua trilha e tire dúvidas sobre a sua integração.
-              </p>
+        {/* O campo fica sempre no mesmo lugar da árvore: assim ele não é recriado ao passar da tela inicial para a
+            conversa e o foco não se perde. Muda só o que vem antes (convite ou conversa) e depois (sugestões). */}
+        <div className={`flex flex-1 flex-col items-center gap-6 p-8 ${emConversa ? "" : "justify-center"}`}>
+          {emConversa ? (
+            // Conversa (tela 19): sem centralizar na vertical; a página rola normalmente.
+            <div className="w-full max-w-192 flex-1">
+              {/* O convite saiu da tela, mas a página continua com UM <h1>. */}
+              <h1 className="sr-only">Conversa com o assistente</h1>
+              <Conversa trocas={trocas} />
             </div>
-            <img src={guia} alt="" className="hidden w-40 shrink-0 sm:block" />
-          </div>
+          ) : (
+            // Tela inicial (tela 18): convite, campo e sugestões no centro do painel.
+            <div className="flex w-full max-w-192 items-center justify-between gap-6">
+              <div className="flex flex-col gap-2">
+                <h1 className="text-h1 text-text">O que você quer entender hoje?</h1>
+                <p className="text-body text-muted">
+                  Encontre materiais, entenda sua trilha e tire dúvidas sobre a sua integração.
+                </p>
+              </div>
+              <img src={guia} alt="" className="hidden w-40 shrink-0 sm:block" />
+            </div>
+          )}
 
           <div className="w-full max-w-192">
             <CampoPergunta valor={texto} aoMudar={setTexto} aoEnviar={aoEnviar} carregando={carregando} campoRef={campoRef} />
           </div>
 
-          <div className="w-full max-w-192">
-            <Sugestoes aoEscolher={aoEscolherSugestao} />
-          </div>
+          {!emConversa && (
+            <div className="w-full max-w-192">
+              <Sugestoes aoEscolher={aoEscolherSugestao} />
+            </div>
+          )}
 
           <p className="w-full max-w-192 text-caption text-muted">Confira as fontes indicadas nas respostas.</p>
         </div>
