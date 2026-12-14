@@ -1,0 +1,70 @@
+import { useRef, useState } from "react";
+import guia from "../assets/imagens/guia.png";
+import { CampoPergunta } from "../assistente/CampoPergunta";
+import { Historico } from "../assistente/Historico";
+import { Sugestoes } from "../assistente/Sugestoes";
+import { useConversa } from "../assistente/useConversa";
+import { Botao } from "../componentes/Botao";
+
+// Tela 18 · Assistente IA (início) e 19 · IA — resposta com fonte. Este passo faz a tela inicial;
+// a lista de trocas (pergunta, resposta, fonte) entra no passo 5.
+export function Assistente() {
+  // `trocas` entra no passo 5, quando a área central passar a mostrar a conversa.
+  const { carregando, enviar } = useConversa();
+  const [texto, setTexto] = useState("");
+  const campoRef = useRef<HTMLTextAreaElement>(null);
+
+  // O hook já ignora pergunta vazia e envio repetido; aqui só limpamos o campo.
+  function aoEnviar() {
+    void enviar(texto);
+    setTexto("");
+  }
+
+  // Escolher uma sugestão só preenche o campo; o foco vai junto para a pessoa poder ajustar e enviar.
+  function aoEscolherSugestao(pergunta: string) {
+    setTexto(pergunta);
+    campoRef.current?.focus();
+  }
+
+  return (
+    // Altura mínima = janela - cabeçalho do Layout (h-19 = 76 px) - respiro do <main> (pt-8 + pb-10 = 72 px).
+    <section className="flex min-h-[calc(100vh-148px)] w-full overflow-hidden rounded-2xl border border-line bg-panel">
+      <Historico />
+
+      <div className="flex min-w-0 flex-1 flex-col lg:border-l lg:border-line">
+        <header className="flex items-center justify-between gap-4 border-b border-line px-6 py-4">
+          <div className="flex flex-col">
+            <p className="text-h3 text-text">Assistente de integração</p>
+            <p className="text-caption text-muted">Orientação com os materiais da empresa</p>
+          </div>
+          {/* Só visual: ainda não há tela de materiais da etapa. */}
+          <Botao variante="secundario" className="hidden sm:inline-flex">
+            Materiais da etapa
+          </Botao>
+        </header>
+
+        <div className="flex flex-1 flex-col items-center justify-center gap-6 p-8">
+          <div className="flex w-full max-w-192 items-center justify-between gap-6">
+            <div className="flex flex-col gap-2">
+              <h1 className="text-h1 text-text">O que você quer entender hoje?</h1>
+              <p className="text-body text-muted">
+                Encontre materiais, entenda sua trilha e tire dúvidas sobre a sua integração.
+              </p>
+            </div>
+            <img src={guia} alt="" className="hidden w-40 shrink-0 sm:block" />
+          </div>
+
+          <div className="w-full max-w-192">
+            <CampoPergunta valor={texto} aoMudar={setTexto} aoEnviar={aoEnviar} carregando={carregando} campoRef={campoRef} />
+          </div>
+
+          <div className="w-full max-w-192">
+            <Sugestoes aoEscolher={aoEscolherSugestao} />
+          </div>
+
+          <p className="w-full max-w-192 text-caption text-muted">Confira as fontes indicadas nas respostas.</p>
+        </div>
+      </div>
+    </section>
+  );
+}
