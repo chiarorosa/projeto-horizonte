@@ -17,4 +17,15 @@ describe("documentação da API", () => {
     expect(res.status).toBe(200);
     expect(res.text).toContain("swagger-ui");
   });
+
+  it("documenta o GET /usuarios/me e o esquema bearerAuth", async () => {
+    const res = await request(createApp()).get("/docs/openapi.json");
+
+    expect(res.body.components.securitySchemes.bearerAuth).toMatchObject({
+      type: "http",
+      scheme: "bearer",
+      bearerFormat: "JWT",
+    });
+    expect(res.body.paths["/usuarios/me"]).toHaveProperty("get");
+  });
 });
