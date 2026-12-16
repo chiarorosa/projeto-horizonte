@@ -16,6 +16,7 @@ export type UsuarioComSenha = {
 // O que a rota precisa do banco. Em produção é o Prisma; nos testes, um objeto falso.
 export type RepositorioUsuarios = {
   buscarPorEmail(email: string): Promise<UsuarioComSenha | null>;
+  buscarPorId(id: string): Promise<UsuarioComSenha | null>;
 };
 
 export type OpcoesAuth = {

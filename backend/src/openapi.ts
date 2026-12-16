@@ -55,8 +55,35 @@ export const openapi = {
         },
       },
     },
+    "/usuarios/me": {
+      get: {
+        summary: "Devolve os dados do usuário logado",
+        description: "Exige token JWT. Qualquer perfil. Usuário removido ou desativado depois da emissão do token também recebe 401.",
+        security: [{ bearerAuth: [] }],
+        responses: {
+          "200": {
+            description: "Dados públicos do usuário logado",
+            content: {
+              "application/json": { schema: { $ref: "#/components/schemas/UsuarioPublico" } },
+            },
+          },
+          "401": {
+            description: "NAO_AUTENTICADO: sem token, token inválido ou expirado, ou usuário desativado",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/Erro" } } },
+          },
+        },
+      },
+    },
   },
   components: {
+    securitySchemes: {
+      bearerAuth: {
+        type: "http",
+        scheme: "bearer",
+        bearerFormat: "JWT",
+        description: "Token devolvido por POST /auth/login. Enviar em `Authorization: Bearer <token>`.",
+      },
+    },
     schemas: {
       // Formato de erro comum, usado em toda resposta 4xx e 5xx.
       Erro: {
@@ -81,6 +108,16 @@ export const openapi = {
           senha: { type: "string", format: "password" },
         },
         required: ["email", "senha"],
+      },
+      UsuarioPublico: {
+        type: "object",
+        properties: {
+          id: { type: "string", format: "uuid" },
+          nome: { type: "string" },
+          email: { type: "string", format: "email" },
+          perfil: { type: "string", enum: ["COLABORADOR", "GESTOR", "ADMIN"] },
+        },
+        required: ["id", "nome", "email", "perfil"],
       },
       LoginResposta: {
         type: "object",

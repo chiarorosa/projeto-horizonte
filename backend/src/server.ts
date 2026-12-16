@@ -5,6 +5,7 @@ import { prisma } from "./db.js";
 
 const usuarios = {
   buscarPorEmail: (email: string) => prisma.usuario.findUnique({ where: { email } }),
+  buscarPorId: (id: string) => prisma.usuario.findUnique({ where: { id } }),
 };
 
 createApp({

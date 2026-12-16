@@ -26,6 +26,7 @@ backend/
 │   ├── config.ts       # Variáveis de ambiente validadas com Zod
 │   ├── db.ts           # Cliente Prisma (uma instância para o app inteiro)
 │   ├── auth.ts         # Login: POST /auth/login (JWT + bcrypt)
+│   ├── autorizacao.ts  # Middlewares autenticar (valida o JWT) e exigirPerfil (por perfil)
 │   ├── generated/      # Cliente Prisma gerado (não versionado)
 │   ├── erros.ts        # AppError e o formato de erro comum
 │   └── openapi.ts      # Documentação servida em /docs
@@ -59,6 +60,20 @@ npm run build && npm start   # versão compilada, como no deploy
 **Teste os endpoints pelo Swagger:** com o servidor no ar, abra `http://localhost:8000/docs`, escolha o endpoint, clique em **Try it out** e depois em **Execute**. Funciona em qualquer sistema e mostra a requisição e a resposta.
 
 **Para criar um endpoint:** escreva o teste em `test/`, implemente a rota em `src/app.ts` (ou em um arquivo de rotas importado por ele), valide a entrada com Zod, lance `AppError` para erros esperados e documente o endpoint em `src/openapi.ts`.
+
+**Para proteger uma rota:** coloque `autenticar` antes do handler e, se a rota for restrita a certos perfis, `exigirPerfil(...)` logo depois. A ordem importa: o `autenticar` valida o JWT, confere no banco que o usuário existe e está ativo e preenche `req.usuario`; o `exigirPerfil` lê esse `req.usuario`.
+
+```ts
+const autenticar = criarAutenticar({ usuarios, jwtSecret });
+
+// Qualquer usuário logado:
+app.get("/usuarios/me", autenticar, (req, res) => res.json(req.usuario));
+
+// Só gestor e administrador:
+app.get("/relatorios", autenticar, exigirPerfil("GESTOR", "ADMIN"), handler);
+```
+
+Sem token, com token inválido ou expirado, ou com usuário removido ou desativado, a resposta é `401` `NAO_AUTENTICADO`. Com um perfil não permitido, é `403` `SEM_PERMISSAO`. Documente a rota em `src/openapi.ts` com `security: [{ bearerAuth: [] }]`.
 
 ## Integração (template)
 
@@ -116,6 +131,20 @@ Resposta `200`:
 ```
 
 Erros: `400` `REQUISICAO_INVALIDA` (e-mail ou senha ausentes ou inválidos); `401` `CREDENCIAIS_INVALIDAS` (e-mail inexistente, usuário inativo ou senha errada, sempre com a mesma mensagem)
+
+### `GET /usuarios/me`
+
+Devolve os dados públicos do usuário logado. Qualquer perfil.
+
+Autenticação: JWT (`Authorization: Bearer <token>`).
+
+Resposta `200`:
+
+```json
+{ "id": "…", "nome": "…", "email": "…", "perfil": "COLABORADOR" }
+```
+
+Erros: `401` `NAO_AUTENTICADO` (sem token, token inválido ou expirado, ou usuário removido ou desativado depois da emissão do token)
 
 ### Formato de erro comum
 
