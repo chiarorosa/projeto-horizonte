@@ -2,6 +2,9 @@ import type { RequestHandler } from "express";
 import jwt from "jsonwebtoken";
 import { AppError } from "./erros.js";
 import type { RepositorioUsuarios } from "./auth.js";
+import { z } from "zod";
+
+const subSchema = z.string().uuid();
 
 export function criarAutenticar(opcoes: { usuarios: RepositorioUsuarios; jwtSecret: string }): RequestHandler {
   return async (req, _res, next) => {
@@ -19,7 +22,12 @@ export function criarAutenticar(opcoes: { usuarios: RepositorioUsuarios; jwtSecr
       throw new AppError(401, "NAO_AUTENTICADO", "Token ausente ou inválido.");
     }
 
-    const usuario = await opcoes.usuarios.buscarPorId(payload.sub as string);
+    const sub = subSchema.safeParse(payload.sub);
+    if (!sub.success) {
+      throw new AppError(401, "NAO_AUTENTICADO", "Token ausente ou inválido.");
+    }
+
+    const usuario = await opcoes.usuarios.buscarPorId(sub.data);
 
     if (!usuario || !usuario.ativo) {
       throw new AppError(401, "NAO_AUTENTICADO", "Token ausente ou inválido.");
