@@ -14,7 +14,7 @@ export function Conversa({ trocas }: Props) {
     <div role="log" aria-live="polite" className="flex flex-col gap-6">
       {trocas.map((troca) => (
         <div key={troca.id} className="flex flex-col gap-6">
-          <p className="max-w-[75%] self-end rounded-xl bg-brandSoft p-4 text-body break-words whitespace-pre-line text-text">
+          <p className="max-w-full self-end rounded-xl bg-brandSoft p-4 text-body break-words whitespace-pre-line text-text @md:max-w-[75%]">
             {troca.pergunta}
           </p>
 

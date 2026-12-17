@@ -16,8 +16,8 @@ type Props = {
 
 export function Sugestoes({ aoEscolher }: Props) {
   return (
-    // 1 coluna no celular; 3 colunas (como no Figma) a partir de sm.
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+    // Mobile-first: 1 coluna; 3 colunas (como no Figma) quando a coluna da conversa for larga (container query @2xl).
+    <div className="grid grid-cols-1 gap-4 @2xl:grid-cols-3">
       {SUGESTOES.map(({ icone, pergunta, apoio }) => (
         // <button> e não link: escolher uma sugestão não navega, só preenche o campo.
         <button

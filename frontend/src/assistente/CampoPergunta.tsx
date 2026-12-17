@@ -35,10 +35,10 @@ export function CampoPergunta({ valor, aoMudar, aoEnviar, carregando, campoRef }
   }
 
   return (
-    // p-4 no celular para sobrar espaço; p-5 (Figma) a partir de sm.
+    // Mobile-first: p-4 na coluna estreita; p-5 (Figma) quando ela passa de @md.
     <form
       onSubmit={aoSubmeter}
-      className="flex w-full flex-col gap-4 rounded-2xl border border-control bg-panel p-4 shadow-campo focus-within:ring-2 focus-within:ring-brand sm:p-5"
+      className="flex w-full flex-col gap-4 rounded-2xl border border-control bg-panel p-4 shadow-campo focus-within:ring-2 focus-within:ring-brand @md:p-5"
     >
       <label htmlFor="campo-pergunta" className="sr-only">
         Sua pergunta
@@ -53,9 +53,9 @@ export function CampoPergunta({ valor, aoMudar, aoEnviar, carregando, campoRef }
         placeholder="O que você gostaria de saber?"
         className="w-full resize-none border-0 bg-transparent p-0 text-body text-text placeholder:text-muted focus:outline-none"
       />
-      <div className="flex items-center justify-between gap-4">
-        {/* min-w-0: em tela estreita o texto quebra a linha em vez de empurrar o botão. */}
-        <span className="flex min-w-0 items-center gap-2 text-caption text-muted">
+      <div className="flex items-center justify-end gap-4 @md:justify-between">
+        {/* Só visual: some na coluna estreita (senão ficaria por baixo do botão Enviar). */}
+        <span className="hidden min-w-0 items-center gap-2 text-caption text-muted @md:flex">
           <img src={livroContexto} alt="" className="size-4.5 shrink-0" />
           Materiais da sua etapa
         </span>

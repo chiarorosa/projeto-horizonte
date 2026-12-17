@@ -30,24 +30,24 @@ export function Assistente() {
 
   return (
     // Altura mínima = janela - cabeçalho do Layout (h-19 = 76 px) - respiro do <main> (pt-8 + pb-10 = 72 px).
-    <section className="flex min-h-[calc(100vh-148px)] w-full overflow-hidden rounded-2xl border border-line bg-panel">
+    <section className="@container/painel flex min-h-[calc(100vh-148px)] w-full overflow-hidden rounded-2xl border border-line bg-panel">
       <Historico />
 
-      <div className="flex min-w-0 flex-1 flex-col lg:border-l lg:border-line">
-        <header className="flex items-center justify-between gap-4 border-b border-line px-6 py-4">
+      <div className="@container flex min-w-0 flex-1 flex-col @3xl/painel:border-l @3xl/painel:border-line">
+        <header className="flex items-center justify-between gap-4 border-b border-line px-4 py-3 @md:px-6 @md:py-4">
           <div className="flex flex-col">
             <p className="text-h3 text-text">Assistente de integração</p>
             <p className="text-caption text-muted">Orientação com os materiais da empresa</p>
           </div>
-          {/* Só visual: ainda não há tela de materiais da etapa. */}
-          <Botao variante="secundario" className="hidden sm:inline-flex">
-            Materiais da etapa
-          </Botao>
+          {/* Só visual: ainda não há tela de materiais da etapa. O <div> é quem esconde: o Botao já traz `inline-flex`, que venceria o `hidden`. */}
+          <div className="hidden @lg:block">
+            <Botao variante="secundario">Materiais da etapa</Botao>
+          </div>
         </header>
 
         {/* O campo fica sempre no mesmo lugar da árvore: assim ele não é recriado ao passar da tela inicial para a
             conversa e o foco não se perde. Muda só o que vem antes (convite ou conversa) e depois (sugestões). */}
-        <div className={`flex flex-1 flex-col items-center gap-6 p-8 ${emConversa ? "" : "justify-center"}`}>
+        <div className={`flex flex-1 flex-col items-center gap-4 p-4 @md:gap-6 @md:p-6 @xl:p-8 ${emConversa ? "" : "justify-center"}`}>
           {emConversa ? (
             // Conversa (tela 19): sem centralizar na vertical; a página rola normalmente.
             <div className="w-full max-w-192 flex-1">
@@ -59,12 +59,12 @@ export function Assistente() {
             // Tela inicial (tela 18): convite, campo e sugestões no centro do painel.
             <div className="flex w-full max-w-192 items-center justify-between gap-6">
               <div className="flex flex-col gap-2">
-                <h1 className="text-h1 text-text">O que você quer entender hoje?</h1>
+                <h1 className="text-h2 text-text @md:text-h1">O que você quer entender hoje?</h1>
                 <p className="text-body text-muted">
                   Encontre materiais, entenda sua trilha e tire dúvidas sobre a sua integração.
                 </p>
               </div>
-              <img src={guia} alt="" className="hidden w-40 shrink-0 sm:block" />
+              <img src={guia} alt="" className="hidden w-40 shrink-0 @xl:block" />
             </div>
           )}
 
