@@ -123,16 +123,7 @@ export const openapi = {
         type: "object",
         properties: {
           token: { type: "string", description: "JWT assinado com JWT_SECRET" },
-          usuario: {
-            type: "object",
-            properties: {
-              id: { type: "string", format: "uuid" },
-              nome: { type: "string" },
-              email: { type: "string", format: "email" },
-              perfil: { type: "string", enum: ["COLABORADOR", "GESTOR", "ADMIN"] },
-            },
-            required: ["id", "nome", "email", "perfil"],
-          },
+          usuario: { $ref: "#/components/schemas/UsuarioPublico" },
         },
         required: ["token", "usuario"],
       },
