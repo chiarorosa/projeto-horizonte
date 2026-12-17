@@ -48,4 +48,22 @@ describe("cliente da API", () => {
 
     expect(cabecalhosEnviados().Authorization).toBe("Bearer outro");
   });
+  it("encerra a sessão quando a API responde 401 com token", async () => {
+    useSessao.getState().entrar("abc", USUARIO);
+    fetchFalso.mockResolvedValue(new Response(JSON.stringify({ erro: { codigo: "NAO_AUTENTICADO", mensagem: "x" } }), { status: 401 }));
+
+    await expect(requisitar("/assistente/consultas")).rejects.toMatchObject({ status: 401 });
+
+    expect(useSessao.getState().token).toBeNull();
+    expect(useSessao.getState().usuario).toBeNull();
+  });
+
+  it("não mexe na sessão em outros erros", async () => {
+    useSessao.getState().entrar("abc", USUARIO);
+    fetchFalso.mockResolvedValue(new Response(JSON.stringify({ erro: { codigo: "FALHA_PROVEDOR", mensagem: "x" } }), { status: 502 }));
+
+    await expect(requisitar("/assistente/consultas")).rejects.toMatchObject({ status: 502 });
+
+    expect(useSessao.getState().token).toBe("abc");
+  });
 });
