@@ -27,5 +27,5 @@ it("abre a visão geral e navega pelo menu", async () => {
 
   await userEvent.click(screen.getByRole("link", { name: "Assistente IA" }));
 
-  expect(screen.getByRole("heading", { level: 1, name: "Assistente IA" })).toBeInTheDocument();
+  expect(screen.getByRole("heading", { level: 1, name: "O que você quer entender hoje?" })).toBeInTheDocument();
 });
