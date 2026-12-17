@@ -1,10 +1,12 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
+import { useSessao } from "../sessao/sessao";
 import { Acesso } from "./Acesso";
 
 beforeEach(() => {
   localStorage.clear();
+  useSessao.setState({ token: null, usuario: null, sessaoExpirada: false });
 });
 
 describe("tela de acesso", () => {
@@ -22,5 +24,23 @@ describe("tela de acesso", () => {
     await userEvent.click(screen.getByRole("button", { name: "Entendi, continuar" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(localStorage.length).toBe(0);
+  });
+
+  it("avisa que a sessão expirou só depois de um 401", () => {
+    const { unmount } = render(
+      <MemoryRouter>
+        <Acesso />
+      </MemoryRouter>,
+    );
+    expect(screen.queryByText(/Sua sessão expirou/)).not.toBeInTheDocument();
+    unmount();
+
+    useSessao.getState().expirar();
+    render(
+      <MemoryRouter>
+        <Acesso />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole("status")).toHaveTextContent("Sua sessão expirou. Entre novamente para continuar.");
   });
 });
