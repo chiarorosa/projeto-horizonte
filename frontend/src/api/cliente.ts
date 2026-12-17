@@ -43,10 +43,10 @@ export async function requisitar<T>(caminho: string, opcoes: RequestInit = {}): 
   if (!resposta.ok) {
     // Formato de erro comum (backend/README.md, seção "Integração").
     const erro = corpo?.erro;
-    // 401 com token enviado: a sessão expirou ou foi invalidada. Encerra a sessão e a
-    // RotaProtegida leva para /acesso. Sem token (ex.: senha errada no login) não há sessão a encerrar.
+    // 401 com token enviado: a sessão expirou ou foi invalidada. Encerra a sessão (com o aviso
+    // de sessão expirada) e a RotaProtegida leva para /acesso. Sem token (ex.: senha errada no login) não há sessão a encerrar.
     if (resposta.status === 401 && token) {
-      useSessao.getState().sair();
+      useSessao.getState().expirar();
     }
     throw new ErroApi(resposta.status, erro?.codigo ?? "ERRO_DESCONHECIDO", erro?.mensagem ?? "Erro na API.", erro?.detalhes);
   }

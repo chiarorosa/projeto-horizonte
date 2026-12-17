@@ -56,6 +56,7 @@ describe("cliente da API", () => {
 
     expect(useSessao.getState().token).toBeNull();
     expect(useSessao.getState().usuario).toBeNull();
+    expect(useSessao.getState().sessaoExpirada).toBe(true);
   });
 
   it("não mexe na sessão em outros erros", async () => {
@@ -65,5 +66,6 @@ describe("cliente da API", () => {
     await expect(requisitar("/assistente/consultas")).rejects.toMatchObject({ status: 502 });
 
     expect(useSessao.getState().token).toBe("abc");
+    expect(useSessao.getState().sessaoExpirada).toBe(false);
   });
 });

@@ -42,6 +42,7 @@ export function Acesso() {
   } = useForm<Dados>({ resolver: zodResolver(esquema) });
 
   const temSessao = useSessao((s) => s.token !== null);
+  const sessaoExpirada = useSessao((s) => s.sessaoExpirada);
 
   async function aoEnviar(dados: Dados) {
     setErroLogin(null);
@@ -73,6 +74,12 @@ export function Acesso() {
         <div className="flex w-full max-w-110 flex-col gap-6">
           <h1 className="text-h1 text-text">Acesse sua jornada.</h1>
           <p className="text-body text-muted">Entre com sua conta da empresa para continuar sua integração.</p>
+
+          {sessaoExpirada && (
+            <p role="status" className="text-small text-error">
+              Sua sessão expirou. Entre novamente para continuar.
+            </p>
+          )}
 
           <form onSubmit={handleSubmit(aoEnviar)} noValidate className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">

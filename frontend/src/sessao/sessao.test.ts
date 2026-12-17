@@ -34,4 +34,18 @@ describe("sessão", () => {
     expect(token).toBeNull();
     expect(usuario).toBeNull();
   });
+
+  it("expirar() zera a sessão e marca o aviso; entrar() e sair() desmarcam", () => {
+    useSessao.getState().entrar("abc", USUARIO);
+
+    useSessao.getState().expirar();
+    expect(useSessao.getState()).toMatchObject({ token: null, usuario: null, sessaoExpirada: true });
+
+    useSessao.getState().entrar("abc", USUARIO);
+    expect(useSessao.getState().sessaoExpirada).toBe(false);
+
+    useSessao.getState().expirar();
+    useSessao.getState().sair();
+    expect(useSessao.getState().sessaoExpirada).toBe(false);
+  });
 });
