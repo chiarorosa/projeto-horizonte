@@ -33,6 +33,7 @@ backend/
 ├── test/               # Testes (Vitest + Supertest), um arquivo por assunto
 ├── prisma/
 │   ├── schema.prisma   # Modelos do banco
+│   ├── seed.ts         # Dados sintéticos (usuários, documento e trilha de exemplo)
 │   └── migrations/     # Migrações versionadas do Prisma
 └── prisma.config.ts    # Conexão do Prisma (lê o .env da raiz)
 ```
@@ -53,6 +54,8 @@ npm run dev          # http://localhost:8000/health e http://localhost:8000/docs
 npm test             # testes (não precisam do banco)
 npm run typecheck    # checagem de tipos
 npm run db:migrate   # SÓ o responsável pelo banco, na dev-banco: cria e aplica migrações
+npx prisma db seed   # dados fictícios (usuários, documento e trilha) na dev-banco; idempotente. Precisa das variáveis SEED_* do .env
+# Na production o seed é manual, depois do merge, pelo responsável pelo banco (README §4).
 # A production recebe as migrações pelo CI, depois do merge (workflow Migrações, README §4).
 npm run build && npm start   # versão compilada, como no deploy
 ```
