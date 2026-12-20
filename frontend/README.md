@@ -23,7 +23,7 @@ Telas do MVP: 01 · Acesso institucional, 02 · Privacidade / Modal, 03 · Boas-
 |---|---|
 | Base | React 19, TypeScript, Vite 8 |
 | Navegação | React Router |
-| Formulários e validação | React Hook Form e Zod (tela de acesso) |
+| Formulários e validação | React Hook Form e Zod (telas de acesso e de documentos) |
 | Estado | Zustand (sessão do usuário, só em memória) |
 | Acesso à API | Fetch API, em `src/api/` (TanStack Query opcional) |
 | Estilo | Tailwind CSS 4 (plugin `@tailwindcss/vite`), com os tokens do Figma em `src/estilos/tokens.css` |
@@ -42,9 +42,10 @@ frontend/
 │   ├── api/               # cliente.ts (fetch + erro comum) e uma função por endpoint
 │   ├── assets/            # icones/ (SVG) e imagens/ (o robô guia), baixados do Figma
 │   ├── assistente/        # Peças da tela do assistente: hook useConversa, mensagens de erro, campo, sugestões, conversa e fonte
-│   ├── componentes/       # Layout, RotaProtegida, ModalPrivacidade, Botao, Campo e Cartao
+│   ├── componentes/       # Layout, RotaProtegida, RotaPorPerfil, ModalPrivacidade, Botao, Campo, Select, Textarea e Cartao
+│   ├── documentos/        # Formulário, lista, esquema e rótulos da tela de documentos
 │   ├── estilos/           # tokens.css: cores, tipografia e sombras do design system
-│   ├── paginas/           # Uma página por tela do Figma (Acesso e Assistente são telas reais; as demais, provisórias)
+│   ├── paginas/           # Uma página por tela do Figma (Acesso, Assistente e Documentos são telas reais; as demais, provisórias)
 │   └── sessao/            # sessao.ts: token e usuário logado (Zustand)
 └── vite.config.ts         # Lê o .env da raiz; proxy /api → API_BASE_URL
 ```
@@ -69,9 +70,12 @@ Espaçamentos (8, 12, 24, 32, 48 e 64 px) e raios (8, 12 e 16 px) do Figma já e
 |---|---|
 | `Layout` | Menu lateral e barra superior de todas as telas. Para uma tela nova, acrescente o item em `MENU`. Mostra o nome, o perfil e as iniciais do usuário da sessão, o botão **Sair** e abre o aviso de privacidade no primeiro acesso. Abaixo de `lg` (1024 px) o menu vira uma **gaveta**: abre pelo botão da barra superior e fecha pelo ✕, por Esc, pelo fundo escuro ou ao escolher um item. Busca e notificações são só visuais. |
 | `RotaProtegida` | Envolve as rotas que exigem login: sem sessão, leva para `/acesso`. |
+| `RotaPorPerfil` | Dentro da `RotaProtegida`: `<RotaPorPerfil perfis={["GESTOR", "ADMIN"]} />` só abre a página para esses perfis; os demais veem "Página não encontrada". A permissão de verdade é do backend (`403`). |
 | `ModalPrivacidade` | Aviso de privacidade (tela 02). Props `aberto` e `aoFechar`; fecha com Esc, ✕ ou botão. |
 | `Botao` | `<Botao>Continuar</Botao>` (primário) ou `<Botao variante="secundario">`. Aceita as props de um `<button>`, inclusive `disabled`. |
 | `Campo` | `<Campo placeholder="…" />`; `erro` marca o estado de erro. Aceita as props de um `<input>`. |
+| `Select` | `<Select erro>` com `<option>` dentro; mesmas medidas e foco do `Campo`. Aceita as props de um `<select>`. |
+| `Textarea` | Campo de texto longo, com as mesmas cores e foco do `Campo`, altura mínima e `resize-y`. Aceita as props de um `<textarea>`. |
 | `Cartao` | Painel branco com raio 16, padding 24 e sombra. Aceita `className` para ajustes de layout. |
 
 Os ícones do menu ficam em `src/assets/icones/`, baixados do Figma. Ao precisar de um ícone novo, baixe-o do Figma para essa pasta em vez de redesenhá-lo.
@@ -98,6 +102,14 @@ A rota `/assistente` (telas 18 e 19 do Figma) é onde o colaborador pergunta e r
 - **Só visual (sem função):** "Suas conversas", "Nova conversa", a conversa de demonstração, o cartão "Sua trilha" e o botão "Materiais da etapa". O histórico de conversas fica para outra Issue.
 - **Responsividade:** as larguras seguem o painel (container queries). O histórico só aparece com o painel a partir de 768 px, as sugestões passam a 3 colunas a partir de 672 px, o robô a partir de 576 px, e "Materiais da etapa" a partir de 512 px. Abaixo disso, tudo vira uma coluna.
 
+## Documentos do gestor
+
+- **Rota:** `/documentos`, só para os perfis `GESTOR` e `ADMIN` (`RotaPorPerfil` em `src/App.tsx`). Quem tem outro perfil e abre o endereço vê "Página não encontrada".
+- **API:** `src/api/documentos.ts` expõe `listar()` (`GET /documentos`) e `cadastrar(dados)` (`POST /documentos`, que devolve o documento com `status: "PENDENTE"`). Com `VITE_USAR_DADOS_SIMULADOS=true`, a lista fica em memória (some ao recarregar) e começa com o `doc-politica-senhas`. O contrato oficial vem com a #30 do backend, que ainda não está pronta: a integração real fica para depois.
+- **Lista:** um cartão por documento, com título, descrição, origem e status (Pendente, Indexado ou Erro). Os rótulos em português ficam em `src/documentos/rotulos.ts`. A lista vem primeiro e o formulário fica abaixo; a partir de 48 rem de largura do painel os dois ficam lado a lado.
+- **Formulário:** título (até 200 caracteres), descrição (até 1000) e origem (Autorizado, Sintético ou Anonimizado) são obrigatórios, validados com Zod em `src/documentos/esquema.ts`. Esses limites ainda precisam ser confirmados com a #30. O formulário lembra que só se cadastram documentos autorizados, sintéticos ou anonimizados (LGPD).
+- **Erros de cadastro:** `403` mostra "Seu perfil não tem permissão…", `400` mostra "Confira os campos e tente novamente." e qualquer outra falha mostra uma mensagem genérica. A tela nunca mostra o código técnico nem o texto do backend. Os campos inválidos que o backend apontar ainda não são ligados a cada campo, porque o formato de `detalhes` do `400` não está definido.
+
 ## Execução e testes
 
 Pré-requisito: [Node.js](https://nodejs.org/) 24 ou mais recente. As variáveis vêm do `.env` da **raiz** do repositório.
@@ -106,7 +118,7 @@ Pré-requisito: [Node.js](https://nodejs.org/) 24 ou mais recente. As variáveis
 cd frontend
 npm install
 npm run dev          # http://localhost:3000
-npm test             # teste de fumaça, sessão, login, rotas protegidas, menu e assistente
+npm test             # teste de fumaça, sessão, login, rotas protegidas, menu, assistente e documentos
 npm run build        # checa os tipos e gera a versão de produção
 ```
 
