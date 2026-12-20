@@ -22,8 +22,8 @@ export function ListaDocumentos({ documentos }: Props) {
       {documentos.map((documento) => (
         <li key={documento.id}>
           <Cartao className="flex flex-col gap-2">
-            <h2 className="text-h3 text-text break-words">{documento.titulo}</h2>
-            <p className="text-small text-muted break-words">{documento.descricao}</p>
+            <h2 className="text-h3 text-text wrap-break-word">{documento.titulo}</h2>
+            <p className="text-small text-muted wrap-break-word">{documento.descricao}</p>
             <p className="flex flex-wrap gap-x-4 gap-y-1 text-small">
               <span className="text-muted">Origem: {ROTULO_ORIGEM[documento.origem]}</span>
               <span className={`text-label ${COR_STATUS[documento.status]}`}>
