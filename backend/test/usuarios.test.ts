@@ -11,6 +11,16 @@ const usuarios = {
   buscarPorId: async () => null,
 };
 const app = createApp({ auth: { usuarios, jwtSecret: SEGREDO, jwtExpiresIn: "8h" } });
+// Simula o Prisma: se o middleware repassar um id inválido, o erro estoura e vira 500.
+const usuariosQueLancam = {
+  buscarPorEmail: async () => null,
+  buscarPorId: async () => {
+    throw new Error("simula o Prisma recebendo um id inválido");
+  },
+};
+const appQueLanca = createApp({
+  auth: { usuarios: usuariosQueLancam, jwtSecret: SEGREDO, jwtExpiresIn: "8h" },
+});
 
 describe("GET /usuarios/me", () => {
   it("sem token: 401 NAO_AUTENTICADO", async () => {
@@ -39,6 +49,35 @@ describe("GET /usuarios/me", () => {
     const res = await request(app)
       .get("/usuarios/me")
       .set("Authorization", `Bearer ${expirado}`);
+
+    expect(res.status).toBe(401);
+    expect(res.body.erro.codigo).toBe("NAO_AUTENTICADO");
+  });
+
+  it("token sem sub: 401 NAO_AUTENTICADO", async () => {
+    const semSub = jwt.sign({ perfil: "COLABORADOR" }, SEGREDO, {
+      algorithm: "HS256",
+      expiresIn: "1h",
+    });
+
+    const res = await request(appQueLanca)
+      .get("/usuarios/me")
+      .set("Authorization", `Bearer ${semSub}`);
+
+    expect(res.status).toBe(401);
+    expect(res.body.erro.codigo).toBe("NAO_AUTENTICADO");
+  });
+
+  it("token com sub que não é UUID: 401 NAO_AUTENTICADO", async () => {
+    const subInvalido = jwt.sign({ perfil: "COLABORADOR" }, SEGREDO, {
+      algorithm: "HS256",
+      subject: "nao-e-um-uuid",
+      expiresIn: "1h",
+    });
+
+    const res = await request(appQueLanca)
+      .get("/usuarios/me")
+      .set("Authorization", `Bearer ${subInvalido}`);
 
     expect(res.status).toBe(401);
     expect(res.body.erro.codigo).toBe("NAO_AUTENTICADO");
