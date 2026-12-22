@@ -13,12 +13,14 @@
     --color-positive: #17765B;
     --color-line: #E0E6EF;
     --color-input: #F8FAFC;
+    --color-control: #A5B3C5;
     --color-inverse: #C4D3E5;
     --color-brandHover: #244CB7;
     --color-error: #B33939;
     --color-overlay: #1226406B;
 
     --shadow-painel: 0 4px 18px 0 #0F1F330E;
+    --shadow-campo: 0 4px 8px 0 #1226400D;
 
     --font-sans: "Inter", system-ui, sans-serif;
 
@@ -57,6 +59,10 @@
     --text-small: 0.875rem;
     --text-small--line-height: 1.3125rem;
     --text-small--font-weight: 400;
+
+    --text-caption: 0.75rem;
+    --text-caption--line-height: 1.125rem;
+    --text-caption--font-weight: 400;
 }
 
 @layer base {

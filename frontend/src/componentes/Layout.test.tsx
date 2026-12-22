@@ -66,3 +66,61 @@ describe("aviso de privacidade no Layout", () => {
     expect(screen.getByRole("dialog", { name: "Privacidade na sua integração" })).toBeInTheDocument();
   });
 });
+
+// Responsividade (a gaveta só aparece abaixo de `lg`) se confere no navegador; aqui só o comportamento.
+describe("menu recolhível", () => {
+  const botaoAbrir = () => screen.getByRole("button", { name: "Abrir menu" });
+
+  beforeEach(() => {
+    localStorage.setItem(CHAVE, "1"); // sem o modal de privacidade no caminho
+  });
+
+  it("começa fechado e abre pelo botão, levando o foco para o ✕", async () => {
+    abrirPagina();
+    expect(botaoAbrir()).toHaveAttribute("aria-expanded", "false");
+
+    await userEvent.click(botaoAbrir());
+
+    expect(botaoAbrir()).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("button", { name: "Fechar menu" })).toHaveFocus();
+  });
+
+  it("fecha com o ✕ e devolve o foco ao botão que abriu", async () => {
+    abrirPagina();
+    await userEvent.click(botaoAbrir());
+
+    await userEvent.click(screen.getByRole("button", { name: "Fechar menu" }));
+
+    expect(botaoAbrir()).toHaveAttribute("aria-expanded", "false");
+    expect(botaoAbrir()).toHaveFocus();
+  });
+
+  it("fecha com Esc", async () => {
+    abrirPagina();
+    await userEvent.click(botaoAbrir());
+
+    await userEvent.keyboard("{Escape}");
+
+    expect(botaoAbrir()).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("fecha ao escolher um item do menu e vai para a página", async () => {
+    abrirPagina();
+    await userEvent.click(botaoAbrir());
+
+    await userEvent.click(screen.getByRole("link", { name: "Assistente IA" }));
+
+    expect(botaoAbrir()).toHaveAttribute("aria-expanded", "false");
+    expect(await screen.findByRole("heading", { level: 1, name: "O que você quer entender hoje?" })).toBeInTheDocument();
+  });
+
+  it("abre o aviso de privacidade e fecha a gaveta", async () => {
+    abrirPagina();
+    await userEvent.click(botaoAbrir());
+
+    await userEvent.click(screen.getByRole("button", { name: "Privacidade" }));
+
+    expect(botaoAbrir()).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByRole("dialog", { name: "Privacidade na sua integração" })).toBeInTheDocument();
+  });
+});

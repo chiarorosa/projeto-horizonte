@@ -36,14 +36,14 @@ describe("rotas protegidas", () => {
     abrirEm("/assistente");
 
     expect(await screen.findByRole("heading", { level: 1, name: "Acesse sua jornada." })).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { level: 1, name: "Assistente IA" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { level: 1, name: "O que você quer entender hoje?" })).not.toBeInTheDocument();
   });
 
   it("com sessão, abrir /assistente mostra a página", async () => {
     entrarComoUsuario();
     abrirEm("/assistente");
 
-    expect(await screen.findByRole("heading", { level: 1, name: "Assistente IA" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "O que você quer entender hoje?" })).toBeInTheDocument();
   });
 
   it("com sessão, abrir /acesso leva à página inicial", async () => {
