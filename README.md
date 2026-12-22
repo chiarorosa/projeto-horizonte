@@ -126,6 +126,10 @@ As variáveis ficam no `.env` local (não versionado). O [`.env.example`](.env.e
 | `BACKEND_PORT` | backend | Porta local da API. |
 | `JWT_SECRET` | backend | Segredo que assina os tokens de login. Obrigatório, com no mínimo 32 caracteres. |
 | `JWT_EXPIRES_IN` | backend | Validade do token de login (ex.: `30m`, `8h`, `7d`). Padrão: `8h`. |
+| `SEED_SENHA_PADRAO` | backend | Senha inicial dos usuários fictícios criados pelo seed (`npx prisma db seed`). Obrigatória para rodar o seed; nunca use uma senha real. |
+| `SEED_EMAIL_ADMIN` | backend | E-mail do usuário `ADMIN` fictício do seed (ex.: `admin@exemplo.com`). |
+| `SEED_EMAIL_GESTOR` | backend | E-mail do usuário `GESTOR` fictício do seed (ex.: `gestor@exemplo.com`). |
+| `SEED_EMAIL_COLABORADOR` | backend | E-mail do usuário `COLABORADOR` fictício do seed (ex.: `colaborador@exemplo.com`). |
 | `FRONTEND_PORT` | frontend | Porta local da interface. |
 | `API_BASE_URL` | frontend | Endereço do backend. O frontend chama `/api` e o proxy do Vite repassa para cá. |
 | `VITE_USAR_DADOS_SIMULADOS` | frontend | `true` usa dados simulados nas telas, sem o backend no ar; `false` chama o backend. |
