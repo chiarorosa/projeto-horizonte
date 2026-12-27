@@ -4,6 +4,7 @@ import award from "../assets/icones/award.svg";
 import bell from "../assets/icones/bell.svg";
 import book from "../assets/icones/book.svg";
 import chat from "../assets/icones/chat.svg";
+import documento from "../assets/icones/documento-sugestao.svg";
 import fechar from "../assets/icones/fechar.svg";
 import help from "../assets/icones/help.svg";
 import home from "../assets/icones/home.svg";
@@ -49,13 +50,21 @@ function iniciais(nome: string): string {
   return (primeira + ultima).toUpperCase();
 }
 
-export const MENU = [
+// `perfis` (opcional) limita o item a esses perfis; sem `perfis`, todos veem.
+type ItemMenu = { caminho: string; rotulo: string; icone: string; perfis?: Perfil[] };
+
+export const MENU: ItemMenu[] = [
   { caminho: "/", rotulo: "Visão geral", icone: home },
   { caminho: "/trilha", rotulo: "Minha trilha", icone: book },
   { caminho: "/assistente", rotulo: "Assistente IA", icone: chat },
+  { caminho: "/documentos", rotulo: "Documentos", icone: documento, perfis: ["GESTOR", "ADMIN"] },
   { caminho: "/conquistas", rotulo: "Conquistas", icone: award },
   { caminho: "/ajuda", rotulo: "Central de ajuda", icone: help },
 ];
+
+export function itensVisiveis(perfil: Perfil | undefined): ItemMenu[] {
+  return MENU.filter((item) => !item.perfis || (perfil !== undefined && item.perfis.includes(perfil)));
+}
 
 // Ícones do Figma (cinza). No item ativo o filtro deixa o mesmo ícone branco.
 function Icone({ src, className = "size-5", branco = false }: { src: string; className?: string; branco?: boolean }) {
@@ -105,7 +114,7 @@ function MenuLateral({ aberto, aoFechar, aoNavegar, aoAbrirPrivacidade, refFecha
 
       <nav aria-label="Menu principal">
         <ul className="flex flex-col gap-2">
-          {MENU.map((item) => (
+          {itensVisiveis(usuario?.perfil).map((item) => (
             <li key={item.caminho}>
               <NavLink
                 to={item.caminho}

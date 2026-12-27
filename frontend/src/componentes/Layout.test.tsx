@@ -124,3 +124,45 @@ describe("menu recolhível", () => {
     expect(screen.getByRole("dialog", { name: "Privacidade na sua integração" })).toBeInTheDocument();
   });
 });
+
+describe("menu por perfil", () => {
+  function abrirComo(perfil: Usuario["perfil"]) {
+    useSessao.setState({ token: "abc", usuario: { ...USUARIO, perfil } });
+    localStorage.setItem(CHAVE, "1"); // sem o modal de privacidade no caminho
+    abrirPagina();
+  }
+
+  it("COLABORADOR não vê o item Documentos", () => {
+    abrirComo("COLABORADOR");
+
+    expect(screen.queryByRole("link", { name: "Documentos" })).not.toBeInTheDocument();
+  });
+
+  it("GESTOR vê o item Documentos, e ele leva para /documentos", async () => {
+    abrirComo("GESTOR");
+
+    const link = screen.getByRole("link", { name: "Documentos" });
+    expect(link).toHaveAttribute("href", "/documentos");
+
+    await userEvent.click(link);
+
+    expect(await screen.findByRole("heading", { level: 1, name: "Documentos" })).toBeInTheDocument();
+  });
+
+  it("ADMIN vê o item Documentos", () => {
+    abrirComo("ADMIN");
+
+    expect(screen.getByRole("link", { name: "Documentos" })).toBeInTheDocument();
+  });
+
+  it.each(["COLABORADOR", "GESTOR", "ADMIN"] as const)(
+    "os demais itens (Visão geral, Minha trilha, Assistente IA...) aparecem para %s",
+    (perfil) => {
+      abrirComo(perfil);
+
+      for (const rotulo of ["Visão geral", "Minha trilha", "Assistente IA", "Conquistas", "Central de ajuda"]) {
+        expect(screen.getByRole("link", { name: rotulo })).toBeInTheDocument();
+      }
+    },
+  );
+});

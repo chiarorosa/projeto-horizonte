@@ -68,7 +68,7 @@ Espaçamentos (8, 12, 24, 32, 48 e 64 px) e raios (8, 12 e 16 px) do Figma já e
 
 | Componente | Uso |
 |---|---|
-| `Layout` | Menu lateral e barra superior de todas as telas. Para uma tela nova, acrescente o item em `MENU`. Mostra o nome, o perfil e as iniciais do usuário da sessão, o botão **Sair** e abre o aviso de privacidade no primeiro acesso. Abaixo de `lg` (1024 px) o menu vira uma **gaveta**: abre pelo botão da barra superior e fecha pelo ✕, por Esc, pelo fundo escuro ou ao escolher um item. Busca e notificações são só visuais. |
+| `Layout` | Menu lateral e barra superior de todas as telas. Para uma tela nova, acrescente o item em `MENU`; com `perfis` no item, só esses perfis o veem (ex.: Documentos, só `GESTOR` e `ADMIN`). Mostra o nome, o perfil e as iniciais do usuário da sessão, o botão **Sair** e abre o aviso de privacidade no primeiro acesso. Abaixo de `lg` (1024 px) o menu vira uma **gaveta**: abre pelo botão da barra superior e fecha pelo ✕, por Esc, pelo fundo escuro ou ao escolher um item. Busca e notificações são só visuais. |
 | `RotaProtegida` | Envolve as rotas que exigem login: sem sessão, leva para `/acesso`. |
 | `RotaPorPerfil` | Dentro da `RotaProtegida`: `<RotaPorPerfil perfis={["GESTOR", "ADMIN"]} />` só abre a página para esses perfis; os demais veem "Página não encontrada". A permissão de verdade é do backend (`403`). |
 | `ModalPrivacidade` | Aviso de privacidade (tela 02). Props `aberto` e `aoFechar`; fecha com Esc, ✕ ou botão. |
@@ -104,7 +104,7 @@ A rota `/assistente` (telas 18 e 19 do Figma) é onde o colaborador pergunta e r
 
 ## Documentos do gestor
 
-- **Rota:** `/documentos`, só para os perfis `GESTOR` e `ADMIN` (`RotaPorPerfil` em `src/App.tsx`). Quem tem outro perfil e abre o endereço vê "Página não encontrada".
+- **Rota:** `/documentos`, só para os perfis `GESTOR` e `ADMIN` (`RotaPorPerfil` em `src/App.tsx`). O item "Documentos" do menu também só aparece para esses perfis. Quem tem outro perfil e abre o endereço vê "Página não encontrada".
 - **API:** `src/api/documentos.ts` expõe `listar()` (`GET /documentos`) e `cadastrar(dados)` (`POST /documentos`, que devolve o documento com `status: "PENDENTE"`). Com `VITE_USAR_DADOS_SIMULADOS=true`, a lista fica em memória (some ao recarregar) e começa com o `doc-politica-senhas`. O contrato oficial vem com a #30 do backend, que ainda não está pronta: a integração real fica para depois.
 - **Lista:** um cartão por documento, com título, descrição, origem e status (Pendente, Indexado ou Erro). Os rótulos em português ficam em `src/documentos/rotulos.ts`. A lista vem primeiro e o formulário fica abaixo; a partir de 48 rem de largura do painel os dois ficam lado a lado.
 - **Formulário:** título (até 200 caracteres), descrição (até 1000) e origem (Autorizado, Sintético ou Anonimizado) são obrigatórios, validados com Zod em `src/documentos/esquema.ts`. Esses limites ainda precisam ser confirmados com a #30. O formulário lembra que só se cadastram documentos autorizados, sintéticos ou anonimizados (LGPD).
